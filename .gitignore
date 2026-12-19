@@ -1,0 +1,26 @@
+# Python builds and tests
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.ipynb_checkpoints/
+# Local settings and artifacts
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.pypirc
+*.pem
+*.key
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+wandb/
+runs/

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="109" height="25" viewBox="0 0 109 25" role="img" aria-label="Python 3.10+"><title>Python 3.10+</title>
+<clipPath id="edge"><rect width="109" height="25" rx="5"/></clipPath>
+ <g clip-path="url(#edge)"><rect width="59" height="25" fill="#27364e"/><rect x="59" width="50" height="25" fill="#256094"/></g>
+ <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12" text-anchor="middle" fill="white">
+ <text x="29.5" y="17">Python</text><text x="84" y="17">3.10+</text></g>
+</svg>

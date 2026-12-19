@@ -1,0 +1,3 @@
+include examples/quickstart.py examples/hybrid_training.py examples/teacher_sampling.py
+include examples/train_tiny.py examples/transformers_quickstart.py examples/transformers_hybrid.py
+include CITATION.cff CHANGELOG.md docs/VALIDATION.md

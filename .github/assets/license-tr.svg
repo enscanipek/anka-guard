@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="147" height="25" viewBox="0 0 147 25" role="img" aria-label="lisans Apache 2.0"><title>lisans Apache 2.0</title>
+<clipPath id="edge"><rect width="147" height="25" rx="5"/></clipPath>
+ <g clip-path="url(#edge)"><rect width="59" height="25" fill="#27364e"/><rect x="59" width="88" height="25" fill="#535590"/></g>
+ <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12" text-anchor="middle" fill="white">
+ <text x="29.5" y="17">lisans</text><text x="103" y="17">Apache 2.0</text></g>
+</svg>

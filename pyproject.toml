@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anka-guard"
+version = "0.1.0"
+description = "PyTorch training utilities for studying model collapse in recursive synthetic training"
+readme = "README.md"
+authors = [{name = "Enes K. Canipek (ANKA Research Team)"}]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["model collapse", "synthetic data", "language models", "knowledge distillation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.2"]
+hf = ["torch>=2.2", "transformers>=4.46.3,<5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

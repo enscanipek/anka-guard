@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the version of ANKA Guard used in your research."
+type: software
+title: "ANKA Guard"
+authors:
+  - family-names: Canipek
+    given-names: Enes K.
+    affiliation: ANKA Research Team
+version: "0.1.0"
+license: Apache-2.0
+abstract: >-
+  PyTorch training utilities for studying model collapse in recursive
+  synthetic training with a fixed teacher and source-aware target routing.
+keywords:
+  - model collapse
+  - language models
+  - synthetic data
+  - knowledge distillation
