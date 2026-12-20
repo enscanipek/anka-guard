@@ -1,6 +1,6 @@
 # ANKA Guard
 
-**0.1.0 · Alpha · Python 3.10+ · Apache-2.0**
+**0.1.1 · Alpha · Python 3.10+ · Apache-2.0**
 
 Enes K. Canipek (ANKA Research Team)
 
@@ -28,9 +28,9 @@ for the Qwen2 example. Choose the command for your environment.
 
 | Use | Install from PyPI |
 | --- | --- |
-| Configuration and target routing | `python -m pip install "anka-guard==0.1.0"` |
-| PyTorch training | `python -m pip install "anka-guard[torch]==0.1.0"` |
-| PyTorch and Transformers | `python -m pip install "anka-guard[hf]==0.1.0"` |
+| Configuration and target routing | `python -m pip install "anka-guard==0.1.1"` |
+| PyTorch training | `python -m pip install "anka-guard[torch]==0.1.1"` |
+| PyTorch and Transformers | `python -m pip install "anka-guard[hf]==0.1.1"` |
 
 To run the example from a source checkout, use `python -m pip install ".[hf]"`
 in a fresh environment. For CUDA, install a compatible PyTorch build first.
@@ -167,6 +167,12 @@ as a target by tagging it with the continuation source, even when EOS and
 padding share a token ID. See `examples/hybrid_training.py` in the source tree
 for a CPU example.
 
+A target needs a non-padding token immediately before it. For a left-padded
+sequence without a prompt, the first real token supplies context only. A
+prompt or BOS tagged as `prompt` can predict the first continuation token.
+Use source tags to distinguish padding from EOS. These rules cover target
+masks. Model-specific position handling can still affect logits.
+
 ## Hugging Face Transformers Integration
 
 The `hf` extra declares PyTorch >=2.2 and Transformers >=4.46.3,<5.
@@ -286,8 +292,9 @@ can be restored with an explicit choice, such as
 `guard.load_state_dict(checkpoint["guard"], legacy_lr_multiplier=1.0)` after
 creating a guard with `lr_multiplier=1.0`. The next save uses schema version 2.
 The optimizer state, including its saved learning rate, is restored separately.
-Version 0.1.0 accepts compatible guard states from 0.1.0.dev6 and
-0.1.0.dev5. New saves carry version 0.1.0. Keep a copy of an older checkpoint
+Version 0.1.1 accepts compatible guard states from 0.1.0, 0.1.0.dev6 and
+0.1.0.dev5. New saves carry version 0.1.1. Loading an old checkpoint does
+not undo earlier training on incorrectly masked targets. Keep a copy of an older checkpoint
 if you intend to resume with the earlier package.
 
 ## Research Scope and Limitations
@@ -299,9 +306,12 @@ both the training method and the data generated in earlier generations.
 The package tests check the implementation. They do not reproduce the
 ten-generation experiment or establish effectiveness on other models.
 Hybrid routing and configurable sampling are experimental software features.
-The 0.1.0.dev6 wheel was tested on a single Tesla T4 with the pretrained
-Qwen2.5-0.5B base model in FP32. Each arm ran two AdamW updates on the same
-synthetic continuations. See `docs/VALIDATION.md` in the source distribution
+
+All 78 source tests passed on Intel macOS. On one Tesla T4, the 0.1.1
+candidate wheel passed the left-padding check that raised a warning in
+0.1.0. In a separate test with pretrained Qwen2.5-0.5B, each training arm
+ran two FP32 AdamW updates. Each arm produced the same final parameter
+digest as its 0.1.0 counterpart. See `docs/VALIDATION.md` in the source distribution
 for the exact scope. Multi-GPU NCCL, mixed precision, Hugging Face Trainer
 and PEFT integrations remain unverified.
 

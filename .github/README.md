@@ -2,10 +2,10 @@
 
 ![ANKA Guard — Fixed-teacher training with PyTorch](assets/header.svg)
 
-[![Version 0.1.0 alpha](assets/version.svg)](../CHANGELOG.md)
+[![Version 0.1.1 alpha](assets/version.svg)](../CHANGELOG.md)
 [![Python 3.10 or later](assets/python.svg)](../pyproject.toml)
-[![70 tests passed on macOS](assets/tests.svg)](#validation)
-[![GPU test passed on Tesla T4 with 0.1.0.dev6](assets/gpu.svg)](../docs/VALIDATION.md)
+[![78 tests passed on macOS with 0.1.1](assets/tests.svg)](#validation)
+[![Tesla T4 check passed on the 0.1.1 candidate](assets/gpu.svg)](../docs/VALIDATION.md)
 [![Apache 2.0 license](assets/license.svg)](../LICENSE)
 
 **Can a language model keep learning from synthetic text while preserving what it learned from human writing?** ANKA Guard provides a PyTorch training step to compare standard cross-entropy (CE) training with an approach that combines CE and forward Kullback–Leibler (KL) divergence regularization using a frozen teacher model.
@@ -60,10 +60,13 @@ See [hybrid training](../examples/hybrid_training.py), [teacher sampling](../exa
 
 | Build | Environment | Checks |
 | --- | --- | --- |
+| 0.1.1 | Intel macOS · CPU | All 78 tests passed, including two Gloo tests with two processes each. |
+| 0.1.1 candidate | Kaggle · Tesla T4 | Left-padding regression passed. Final weights matched 0.1.0 within each arm on eight prompted examples. |
 | 0.1.0 | Intel macOS · CPU | 70 tests passed, including two-process Gloo, Transformers integration and checkpoint compatibility |
+| 0.1.0 | Kaggle · Tesla T4 | Core checks passed. A separate left-padding diagnostic produced `PASS_WITH_WARNING`. |
 | 0.1.0.dev6 | Kaggle · Tesla T4 | Small-model numerical checks and two FP32 optimizer updates per arm on pretrained Qwen2.5-0.5B |
 
-The [validation record](../docs/VALIDATION.md) describes the dev6 checks. The GPU run used the dev6 wheel. Multi-GPU NCCL, mixed precision and PEFT remain unverified for this package.
+The [validation record](../docs/VALIDATION.md) includes the 0.1.1 candidate and earlier GPU runs. In 0.1.1, a token immediately after padding is excluded from CE and KL. Multi-GPU NCCL, mixed precision and PEFT remain unverified for this package.
 
 ## Research context
 

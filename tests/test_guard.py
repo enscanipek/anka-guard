@@ -352,6 +352,20 @@ class GuardTrainingTest(unittest.TestCase):
         self.assertEqual(optimizer.state_dict()["state"], {})
         self.assertTrue(torch.isnan(student.head.bias).all().item())
 
+    def test_left_pad_only_target_does_not_advance_public_guard(self):
+        student, teacher = models()
+        guard = AnkaGuard(teacher=teacher, teacher_sampling=1.0, pad_token_id=PAD)
+        opt = torch.optim.AdamW(student.parameters(), lr=LR)
+        before = deepcopy(student.state_dict())
+        item = TrainingExample([PAD, 3], ["pad", "synthetic"])
+        with self.assertRaisesRegex(ValueError, "valid CE target"):
+            guard.train_step(student=student, optimizer=opt, batch=[item])
+        self.assertEqual((guard.next_group_id, guard.successful_updates), (0, 0))
+        self.assertEqual(teacher.calls, [])
+        self.assertEqual(opt.state_dict()["state"], {})
+        for key, value in student.state_dict().items():
+            self.assertTrue(torch.equal(value, before[key]))
+
     def test_checkpoint_resume_matches_uninterrupted_optimizer_updates(self):
         student, teacher = models()
         arguments = dict(teacher_sampling=0.5, seed=72, pad_token_id=PAD, mode="hybrid")

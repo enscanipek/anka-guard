@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="196" height="25" viewBox="0 0 196 25" role="img" aria-label="Tesla T4 üzerinde 0.1.0.dev6 GPU testi geçti">
-<title>Tesla T4 üzerinde 0.1.0.dev6 GPU testi geçti</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="25" viewBox="0 0 196 25" role="img" aria-label="0.1.1 adayı Tesla T4 testini geçti">
+<title>0.1.1 adayı Tesla T4 testini geçti</title>
 <clipPath id="edge"><rect width="196" height="25" rx="5"/></clipPath>
 <g clip-path="url(#edge)"><rect width="106" height="25" fill="#27364e"/><rect x="106" width="90" height="25" fill="#09735e"/></g>
 <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12" text-anchor="middle" fill="white">
-<text x="53.0" y="17">GPU · Tesla T4</text><text x="151.0" y="17">dev6 geçti</text></g>
+<text x="53.0" y="17">GPU · Tesla T4</text><text x="151.0" y="17">0.1.1 adayı</text></g>
 </svg>

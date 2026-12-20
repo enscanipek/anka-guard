@@ -37,6 +37,46 @@ class RoutingTest(unittest.TestCase):
                 self.assertAlmostEqual(result.human_ratio, 1 / 3)
                 self.assertEqual(result.use_teacher, selected)
 
+    def test_padding_preserves_unshifted_target_masks_and_counts(self):
+        for mode, first, second in (
+            ("reference", "synthetic", "synthetic"),
+            ("reference", "human", "synthetic"),
+            ("hybrid", "synthetic", "human"),
+            ("hybrid", "human", "synthetic"),
+        ):
+            for selected in (True, False):
+                for left, right in ((0, 0), (1, 0), (3, 2), (0, 2)):
+                    with self.subTest(mode=mode, sources=(first, second),
+                                      selected=selected, left=left, right=right):
+                        r = route_targets(
+                            [2] * left + [9, 10] + [2] * right,
+                            ["pad"] * left + [first, second] + ["pad"] * right,
+                            teacher_selected=selected, mode=mode,
+                        )
+                        use_kl = selected and second == "synthetic"
+                        self.assertEqual(r.labels, (-100,) * (left + 1) + (10,) + (-100,) * right)
+                        self.assertEqual(r.kl_mask, (False,) * (left + 1) + (use_kl,) + (False,) * right)
+                        self.assertEqual(r.use_teacher, use_kl)
+                        self.assertEqual(r.human_targets, int(second == "human"))
+                        self.assertEqual(r.synthetic_targets, int(second == "synthetic"))
+
+    def test_left_padded_prompt_still_predicts_eos_with_shared_pad_id(self):
+        r = route_targets([2, 7, 2, 2], ["pad", "prompt", "synthetic", "pad"], teacher_selected=True)
+        self.assertEqual(r.labels, (-100, -100, 2, -100))
+        self.assertEqual(r.kl_mask, (False, False, True, False))
+        self.assertEqual(r.synthetic_targets, 1)
+        with self.assertRaisesRegex(ValueError, "human targets"):
+            route_targets([2, 7, 9], ["pad", "prompt", "human"], teacher_selected=True)
+
+    def test_no_target_directly_after_padding(self):
+        for sources in (["pad", "pad"], ["pad", "synthetic"], ["prompt", "pad", "synthetic"]):
+            with self.subTest(sources=sources):
+                r = route_targets([2] * len(sources), sources, teacher_selected=True)
+                self.assertEqual(r.labels, (-100,) * len(sources))
+                self.assertEqual(r.kl_mask, (False,) * len(sources))
+                self.assertEqual((r.human_targets, r.synthetic_targets), (0, 0))
+                self.assertFalse(r.use_teacher)
+
     def test_first_position_cannot_be_a_target(self):
         for source in ("human", "synthetic"):
             with self.subTest(source=source):

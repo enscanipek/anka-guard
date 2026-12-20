@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anka-guard"
-version = "0.1.0"
+version = "0.1.1"
 description = "PyTorch training utilities for studying model collapse in recursive synthetic training"
 readme = "README.md"
 authors = [{name = "Enes K. Canipek (ANKA Research Team)"}]

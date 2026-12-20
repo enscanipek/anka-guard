@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from torch.optim import Optimizer
 
 
-_VERSION = "0.1.0"
+_VERSION = "0.1.1"
 _STATE_VERSION = 2
 _SAMPLER = "uniform-without-replacement-v1"
 _REFERENCE = AnkaV3()
@@ -286,7 +286,7 @@ class AnkaGuard:
         if not isinstance(state, Mapping):
             raise ValueError("guard state must be a mapping")
         expected = self.state_dict()
-        if state.get("package_version") not in (_VERSION, "0.1.0.dev6", "0.1.0.dev5"):
+        if state.get("package_version") not in (_VERSION, "0.1.0", "0.1.0.dev6", "0.1.0.dev5"):
             raise ValueError("incompatible guard state: package_version")
         if state.get("sampler") != expected["sampler"]:
             raise ValueError("incompatible guard state: sampler")

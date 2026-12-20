@@ -2,10 +2,10 @@
 
 ![ANKA Guard — PyTorch ile sabit öğretmenli eğitim](assets/header-tr.svg)
 
-[![Sürüm 0.1.0 alfa](assets/version-tr.svg)](../CHANGELOG.md)
+[![Sürüm 0.1.1 alfa](assets/version-tr.svg)](../CHANGELOG.md)
 [![Python 3.10 ve üzeri](assets/python.svg)](../pyproject.toml)
-[![macOS üzerinde 70 test geçti](assets/tests-tr.svg)](#doğrulama)
-[![Tesla T4 üzerinde 0.1.0.dev6 GPU testi geçti](assets/gpu-tr.svg)](../docs/VALIDATION.md)
+[![0.1.1 ile macOS üzerinde 78 test geçti](assets/tests-tr.svg)](#doğrulama)
+[![0.1.1 adayı Tesla T4 testini geçti](assets/gpu-tr.svg)](../docs/VALIDATION.md)
 [![Apache 2.0 lisansı](assets/license-tr.svg)](../LICENSE)
 
 **Bir dil modeli, sentetik metinlerden öğrenmeyi sürdürürken insan metinlerinden edindiği dilsel özellikleri ne ölçüde koruyabilir?** ANKA Guard, standart çapraz entropi (CE) eğitimini, sabit bir öğretmen modelden yararlanarak CE ile ileri Kullback–Leibler (KL) düzenlileştirmesini birleştiren bir yaklaşımla karşılaştırmaya olanak sağlayan bir PyTorch eğitim adımı sunar.
@@ -60,10 +60,13 @@ ANKA-v3 ayarında `adjusted_lr` işlevi temel öğrenme hızını yarıya indiri
 
 | Sürüm | Ortam | Yapılan kontroller |
 | --- | --- | --- |
+| 0.1.1 | Intel macOS · CPU | İkişer süreçle yürütülen iki Gloo testi dâhil 78 testin tamamı geçti. |
+| 0.1.1 adayı | Kaggle · Tesla T4 | Soldan dolgu testi geçti. Sekiz istemle yapılan kontrolde her kolun son ağırlıkları, 0.1.0 koşusundaki aynı kolla eşleşti. |
 | 0.1.0 | Intel macOS · CPU | İki süreçli Gloo, Transformers entegrasyonu ve eski eğitim kayıtlarıyla uyumluluk dâhil 70 test geçti. |
+| 0.1.0 | Kaggle · Tesla T4 | Temel kontroller geçti. İstemsiz soldan dolguda ayrı bir maskeleme uyarısı kaydedildi (`PASS_WITH_WARNING`). |
 | 0.1.0.dev6 | Kaggle · Tesla T4 | Küçük modelde sayısal doğrulama yapıldı. Önceden eğitilmiş Qwen2.5-0.5B üzerinde her iki kolda ikişer FP32 güncellemesi gerçekleştirildi. |
 
-[GPU doğrulama kaydı (EN)](../docs/VALIDATION.md) dev6 sürümüne aittir. Kütüphanenin çoklu GPU ile NCCL, karma hassasiyet ve PEFT entegrasyonları henüz doğrulanmamıştır.
+[Doğrulama kaydı (EN)](../docs/VALIDATION.md) aday paketi ve önceki sürümleri kapsar. 0.1.1, dolgu konumunu hemen izleyen tokenı CE ve KL hesabından çıkarır. Çoklu GPU ile NCCL, karma hassasiyet ve PEFT entegrasyonları henüz doğrulanmamıştır.
 
 ## Araştırma
 

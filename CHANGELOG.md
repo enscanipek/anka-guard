@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1
+
+- Exclude tokens immediately following padding from CE, forward KL and
+  target counts. In prompt-free left-padded rows, the first real token
+  supplies context only. A real prompt can still predict the first target.
+- Load compatible 0.1.0 guard states and retain the next teacher slot.
+  This does not undo previous optimizer updates.
+- Keep the training recipe, sampler, loss normalization and checkpoint
+  schema unchanged.
+
 ## 0.1.0
 
 - Package the ANKA-v3 preset, source-aware routing and a PyTorch training

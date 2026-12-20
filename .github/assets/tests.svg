@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="138" height="25" viewBox="0 0 138 25" role="img" aria-label="macOS 70 passed"><title>macOS 70 passed</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="138" height="25" viewBox="0 0 138 25" role="img" aria-label="macOS 78 passed"><title>macOS 78 passed</title>
 <clipPath id="edge"><rect width="138" height="25" rx="5"/></clipPath>
  <g clip-path="url(#edge)"><rect width="58" height="25" fill="#27364e"/><rect x="58" width="80" height="25" fill="#09735e"/></g>
  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12" text-anchor="middle" fill="white">
- <text x="29" y="17">macOS</text><text x="98" y="17">70 passed</text></g>
+ <text x="29" y="17">macOS</text><text x="98" y="17">78 passed</text></g>
 </svg>

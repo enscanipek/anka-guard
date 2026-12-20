@@ -59,8 +59,9 @@ def manual_update(student, teacher, optimizer, batches, selected, probability):
     optimizer.zero_grad()
     ce_sum = kl_sum = weighted_sum = loss_sum = 0.0
     count = sum(
-        source in ("human", "synthetic")
-        for examples in batches for example in examples for source in example.sources[1:]
+        prev != "pad" and source in ("human", "synthetic")
+        for examples in batches for example in examples
+        for prev, source in zip(example.sources, example.sources[1:])
     )
     scale = 1 / count
     for slot, examples in enumerate(batches):
@@ -75,9 +76,11 @@ def manual_update(student, teacher, optimizer, batches, selected, probability):
             for position, (token, kind) in enumerate(zip(example.tokens, example.sources)):
                 ids[row, position] = token
                 attention[row, position] = kind != "pad"
-                if position > 0 and kind in ("human", "synthetic"):
+                if position == 0 or example.sources[position - 1] == "pad":
+                    continue
+                if kind in ("human", "synthetic"):
                     ce_labels[row, position - 1] = token
-                if position > 0 and kind == "synthetic" and slot in selected:
+                if kind == "synthetic" and slot in selected:
                     kl_positions.append((row, position - 1))
 
         logits = student(input_ids=ids, attention_mask=attention, use_cache=False).logits
@@ -183,7 +186,10 @@ class TransformersTest(unittest.TestCase):
             self.assertEqual(optimizer.param_groups[0]["lr"], 0.01)
             self.assertEqual(actual.selected_teacher_slots, tuple(sorted(selected)))
             expected_calls = sum(
-                any("synthetic" in example.sources[1:] for example in batches[slot]) for slot in selected
+                any(prev != "pad" and source == "synthetic"
+                    for example in batches[slot]
+                    for prev, source in zip(example.sources, example.sources[1:]))
+                for slot in selected
             )
             self.assertEqual(len(teacher_calls), expected_calls)
             self.assertEqual(actual.teacher_calls, expected_calls)
@@ -216,6 +222,10 @@ class TransformersTest(unittest.TestCase):
         kwargs = calls[0][2]
         self.assertEqual(kwargs["input_ids"][0].tolist(), [11, EOS, EOS, EOS, EOS])
         self.assertEqual(kwargs["attention_mask"][0].tolist(), [True, True, False, False, False])
+
+    def test_qwen_left_padding_against_manual_shifted_loss(self):
+        left = TrainingExample([EOS, 11, 31, EOS], ["pad", "synthetic", "synthetic", "synthetic"])
+        self.check_updates(Qwen2ForCausalLM(qwen_config()), [[left, SHORT]], steps=2)
 
     def test_qwen_reference_preset_uses_one_of_eight_slots(self):
         model = Qwen2ForCausalLM(qwen_config())

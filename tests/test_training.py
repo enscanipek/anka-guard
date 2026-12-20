@@ -64,7 +64,8 @@ def direct_step(student, optimizer, microbatches, teacher=None, selected=None, p
             logits = student(tokens, attention)[0]
             ce_positions = [
                 index for index, source in enumerate(example.sources)
-                if index > 0 and source in ("human", "synthetic")
+                if index > 0 and example.sources[index - 1] != "pad"
+                and source in ("human", "synthetic")
             ]
             kl_positions = [index for index in ce_positions if example.sources[index] == "synthetic"]
             for index in ce_positions:
@@ -207,6 +208,35 @@ class TrainingTest(unittest.TestCase):
         self.assertTrue(all(not training and not grad for training, grad, *_ in teacher.calls))
         self.assertTrue(all(p.grad is None for p in teacher.parameters()))
         print("\nSingle-device max abs: loss=%.9g, gradient=%.9g, parameter=%.9g" % tuple(differences))
+
+    def test_left_padding_matches_unpadded_reference_for_masked_cumsum_model(self):
+        student, teacher = models()
+        with torch.no_grad():
+            student.head.bias[0] += 0.5
+        ref = deepcopy(student)
+        left = TrainingExample([PAD, 3, 4], ["pad", "synthetic", "synthetic"])
+        plain = TrainingExample([3, 4], ["synthetic", "synthetic"])
+        actual = train_step(
+            student, torch.optim.SGD(student.parameters(), lr=LR), [[left]],
+            pad_token_id=PAD, teacher=teacher,
+        )
+        expected = direct_step(ref, torch.optim.SGD(ref.parameters(), lr=LR), [[plain]], deepcopy(teacher))
+        self.assertEqual((actual.synthetic_targets, actual.kl_targets, actual.teacher_calls), (1, 1, 1))
+        self.assertGreater(actual.kl_loss, 0)
+        assert_close((actual.ce_loss, actual.kl_loss, actual.loss), expected)
+        assert_close(max_diff(student, ref, gradients=True), 0)
+        assert_close(max_diff(student, ref), 0)
+
+    def test_selected_slot_with_only_one_left_padded_token_does_not_call_teacher(self):
+        student, teacher = models()
+        empty = TrainingExample([PAD, 3], ["pad", "synthetic"])
+        opt = torch.optim.SGD(student.parameters(), lr=LR)
+        actual = train_step(student, opt, [[empty], [SHORT]], pad_token_id=PAD,
+                            teacher=teacher, teacher_slot=0)
+        self.assertEqual((actual.synthetic_targets, actual.kl_targets, actual.teacher_calls), (1, 0, 0))
+        self.assertFalse(teacher.calls)
+        with self.assertRaisesRegex(ValueError, "at least one valid CE target"):
+            train_step(student, opt, [[empty]], pad_token_id=PAD, teacher=teacher)
 
     def test_human_only_hybrid_uses_ce_without_calling_teacher(self):
         student, teacher = models()

@@ -52,7 +52,8 @@ def route_targets(
     pad are accepted as sources. Continuations must be truncated at the first
     EOS before routing. Source tags distinguish EOS from padding.
 
-    The first position, prompts and padding are ignored for CE and KL.
+    Targets require a previous non-padding position immediately to their left.
+    Prompts may supply that context but are never targets. Padding is ignored.
     Reference mode rejects valid human targets. Hybrid mode routes human
     targets to CE only. At integration time, match logit t with masks at t+1.
     Zero local targets are valid. Update-wide validation belongs to the caller.
@@ -78,8 +79,9 @@ def route_targets(
         if not isinstance(source, str) or source not in _SOURCES:
             raise ValueError(f"unknown source at position {position}: {source!r}")
 
-        is_human = position > 0 and source == "human"
-        is_synthetic = position > 0 and source == "synthetic"
+        has_context = position > 0 and sources[position - 1] != "pad"
+        is_human = has_context and source == "human"
+        is_synthetic = has_context and source == "synthetic"
         if is_human and mode == "reference":
             raise ValueError("human targets require explicit hybrid mode")
         human_targets += is_human

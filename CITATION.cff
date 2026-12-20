@@ -6,7 +6,7 @@ authors:
   - family-names: Canipek
     given-names: Enes K.
     affiliation: ANKA Research Team
-version: "0.1.0"
+version: "0.1.1"
 date-released: 2026-12-20
 url: "https://github.com/enscanipek/anka-guard"
 repository-code: "https://github.com/enscanipek/anka-guard"

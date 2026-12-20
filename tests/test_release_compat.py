@@ -1,4 +1,4 @@
-"""Guard snapshot compatibility across the 0.1.0 release boundary."""
+"""Guard snapshot compatibility across release boundaries."""
 
 import unittest
 from pathlib import Path
@@ -24,8 +24,25 @@ class ReleaseCompatibilityTest(unittest.TestCase):
         state = dev6_state()
         guard.load_state_dict(state)
         self.assertEqual(guard.select_teacher_slots(8), (0,))
-        self.assertEqual(guard.state_dict(), {**state, "package_version": "0.1.0"})
+        self.assertEqual(guard.state_dict(), {**state, "package_version": "0.1.1"})
         self.assertEqual(state["package_version"], "0.1.0.dev6")
+
+    def test_010_resume_keeps_next_group_and_slot(self):
+        # Captured after one successful update with the published 0.1.0 wheel.
+        state = {
+            "state_version": 2, "package_version": "0.1.0",
+            "sampler": "uniform-without-replacement-v1",
+            "config": {"mode": "reference", "seed": 2204, "kl_weight": 0.25,
+                       "teacher_sampling": 0.125, "lr_multiplier": 0.5,
+                       "pad_token_id": 2, "preset": "anka-v3"},
+            "next_group_id": 1, "successful_updates": 1,
+        }
+        guard = AnkaGuard.from_preset("anka-v3", pad_token_id=2)
+        guard.load_state_dict(state)
+        self.assertEqual(guard.next_group_id, 1)
+        self.assertEqual(guard.select_teacher_slots(8), (0,))
+        self.assertEqual(guard.state_dict(), {**state, "package_version": "0.1.1"})
+        self.assertEqual(state["package_version"], "0.1.0")
 
     def test_dev6_mismatch_is_still_rejected(self):
         guard = AnkaGuard.from_preset("anka-v3", pad_token_id=2)
