@@ -1,5 +1,21 @@
 # ANKA Guard validation
 
+## 0.1.1 in the Bilge R1 study
+
+The [Bilge R1 application record](BILGE_R1.md) describes a separate training
+run using the released wheel on two Tesla T4 GPUs. The wheel SHA-256 recorded
+by the run matches the [PyPI release](https://pypi.org/project/anka-guard/0.1.1/#files).
+
+```text
+7ce6e6c2a051cdd574cf8b4f55322baf2e954625d3d34d53a636b1b7822abd7b
+```
+
+One process split the model across the devices. The loop used
+`route_targets`, `causal_ce_sum`, `forward_kl_sum` and `anka_loss`
+with PEFT and gradient scaling. These observations apply to the recorded
+configuration. The run adds no unit tests and does not establish support
+for `train_step` with PEFT, Hugging Face Trainer or multi-process NCCL.
+
 ## 0.1.1 on Intel macOS
 
 All 78 source tests passed in 28.494 seconds. No tests were skipped.

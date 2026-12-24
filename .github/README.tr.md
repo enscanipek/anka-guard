@@ -10,7 +10,7 @@
 
 **Bir dil modeli, sentetik metinlerden öğrenmeyi sürdürürken insan metinlerinden edindiği dilsel özellikleri ne ölçüde koruyabilir?** ANKA Guard, standart çapraz entropi (CE) eğitimini, sabit bir öğretmen modelden yararlanarak CE ile ileri Kullback–Leibler (KL) düzenlileştirmesini birleştiren bir yaklaşımla karşılaştırmaya olanak sağlayan bir PyTorch eğitim adımı sunar.
 
-[Hızlı başlangıç](#hızlı-başlangıç) · [Teknik kılavuz (EN)](../README.md) · [Örnekler](../examples) · [Doğrulama](#doğrulama) · [Araştırma ekibi](#araştırma-ekibi)
+[Hızlı başlangıç](#hızlı-başlangıç) · [Teknik kılavuz (EN)](../README.md) · [Örnekler](../examples) · [Doğrulama](#doğrulama) · [Bilge R1 (EN)](../docs/BILGE_R1.md) · [Araştırma ekibi](#araştırma-ekibi)
 
 ## ANKA-v3 nasıl çalışır?
 
@@ -66,13 +66,19 @@ ANKA-v3 ayarında `adjusted_lr` işlevi temel öğrenme hızını yarıya indiri
 | 0.1.0 | Kaggle · Tesla T4 | Temel kontroller geçti. İstemsiz soldan dolguda ayrı bir maskeleme uyarısı kaydedildi (`PASS_WITH_WARNING`). |
 | 0.1.0.dev6 | Kaggle · Tesla T4 | Küçük modelde sayısal doğrulama yapıldı. Önceden eğitilmiş Qwen2.5-0.5B üzerinde her iki kolda ikişer FP32 güncellemesi gerçekleştirildi. |
 
-[Doğrulama kaydı (EN)](../docs/VALIDATION.md) aday paketi ve önceki sürümleri kapsar. 0.1.1, dolgu konumunu hemen izleyen tokenı CE ve KL hesabından çıkarır. Çoklu GPU ile NCCL, karma hassasiyet ve PEFT entegrasyonları henüz doğrulanmamıştır.
+[Doğrulama kaydı (EN)](../docs/VALIDATION.md) aday paketi ve önceki sürümleri kapsar. 0.1.1, dolgu konumunu hemen izleyen tokenı CE ve KL hesabından çıkarır. Bu testler paket davranışını denetler. Aşağıdaki Bilge deneyinde seçili kayıp işlevlerini özel bir eğitim döngüsünde kullandık. Çok süreçli NCCL eğitimini henüz doğrulamadık.
 
 ## Araştırma
 
 **ANKA**, *Adaptif Nesil Koruma Algoritması* ifadesinin kısaltmasıdır. Araştırmada Qwen2.5-0.5B modeli ve Türkçe Wiki-40B metinleri kullanılarak iki eğitim zinciri on nesil boyunca karşılaştırılmıştır. İki zincir ilk nesilde aynı sentetik veriyle eğitilmiş, ardından her zincir bir sonraki nesil için kendi verisini üretmiştir. Bu nedenle ikinci nesilden itibaren gözlenen farklar hem eğitim yönteminin hem de önceki nesillerin ürettiği metinlerin etkisini yansıtır.
 
 Yazılım testleri kütüphanenin beklenen işlemleri yaptığını denetler. Model çöküşünün ne ölçüde sınırlandığı, olgusal tercihlerin korunması ve yeni bilgi edinimi ayrı deneylerle değerlendirilmelidir.
+
+### Bilge-9B aktarım deneyi
+
+İki Tesla T4 üzerinde LoRA ile yürüttüğümüz eğitimde ANKA Guard 0.1.1 kullandık. Başlangıçta 18,90 olan doğrulama PPL’si üçüncü nesilde **Guard kolunda 28,92**, **Collapse kolunda 206,56** oldu. Guard kolunda üretilen 1.000 devam metninin 654’ünde ciddi tekrar gözlendi. Guard kolunda sabit öğretmenden ileri KL düzenlileştirmesi ile kontrol kolunun yarısı kadar öğrenme hızını birlikte kullandık.
+
+[Bilge R1 uygulaması ve sonuçları (EN)](../docs/BILGE_R1.md) · [Araştırma Atlası](https://huggingface.co/spaces/enscanipek/anka-guard) · [Model koleksiyonu](https://huggingface.co/collections/enscanipek/anka-guard-model-collapse-mitigation) · [Built with Bilge](https://bilge.gov.tr/license)
 
 ## Araştırma ekibi
 

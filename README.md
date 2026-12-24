@@ -312,8 +312,22 @@ candidate wheel passed the left-padding check that raised a warning in
 0.1.0. In a separate test with pretrained Qwen2.5-0.5B, each training arm
 ran two FP32 AdamW updates. Each arm produced the same final parameter
 digest as its 0.1.0 counterpart. See `docs/VALIDATION.md` in the source distribution
-for the exact scope. Multi-GPU NCCL, mixed precision, Hugging Face Trainer
-and PEFT integrations remain unverified.
+for the exact scope. Multi-process NCCL training and Hugging Face Trainer
+remain unverified.
+
+### Bilge-9B R1 application
+
+The [Bilge R1 study](https://github.com/enscanipek/anka-guard/blob/main/docs/BILGE_R1.md)
+used the published 0.1.1 wheel for target routing, CE, forward KL and loss
+normalization. An external loop managed PEFT adapters, FP16 base weights,
+FP32 LoRA parameters and gradient scaling on two Tesla T4 GPUs in one process.
+This application exercised the functional API. It did not validate
+`AnkaGuard.train_step` with PEFT or distributed training.
+
+R1 used separately managed Transformers 5.20.2 dependencies. The `hf` extra
+for the Qwen2 example pins Transformers below 5. See the
+[Research Atlas](https://huggingface.co/spaces/enscanipek/anka-guard)
+for results and the [Bilge terms](https://bilge.gov.tr/license) for the model.
 
 ## Testing from source
 

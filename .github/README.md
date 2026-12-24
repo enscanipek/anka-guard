@@ -10,7 +10,7 @@
 
 **Can a language model keep learning from synthetic text while preserving what it learned from human writing?** ANKA Guard provides a PyTorch training step to compare standard cross-entropy (CE) training with an approach that combines CE and forward Kullback–Leibler (KL) divergence regularization using a frozen teacher model.
 
-[Quick start](#quick-start) · [Training guide](../README.md) · [Examples](../examples) · [Validation](#validation) · [Research team](#research-team)
+[Quick start](#quick-start) · [Training guide](../README.md) · [Examples](../examples) · [Validation](#validation) · [Bilge R1](../docs/BILGE_R1.md) · [Research team](#research-team)
 
 ## How ANKA-v3 works
 
@@ -66,13 +66,19 @@ See [hybrid training](../examples/hybrid_training.py), [teacher sampling](../exa
 | 0.1.0 | Kaggle · Tesla T4 | Core checks passed. A separate left-padding diagnostic produced `PASS_WITH_WARNING`. |
 | 0.1.0.dev6 | Kaggle · Tesla T4 | Small-model numerical checks and two FP32 optimizer updates per arm on pretrained Qwen2.5-0.5B |
 
-The [validation record](../docs/VALIDATION.md) includes the 0.1.1 candidate and earlier GPU runs. In 0.1.1, a token immediately after padding is excluded from CE and KL. Multi-GPU NCCL, mixed precision and PEFT remain unverified for this package.
+The [validation record](../docs/VALIDATION.md) includes the 0.1.1 candidate and earlier GPU runs. In 0.1.1, a token immediately after padding is excluded from CE and KL. The checks above cover package behavior. The Bilge run below used selected loss functions in a custom loop. Multi-process NCCL training remains unverified.
 
 ## Research context
 
 ANKA stands for *Adaptif Nesil Koruma Algoritması*. The original study followed two training chains for ten generations using Qwen2.5-0.5B and Turkish Wiki-40B. After sharing the first synthetic dataset, each chain generated its own training text. Later differences therefore reflect both the update rule and the text produced by earlier generations.
 
 The software checks verify implementation behavior. They do not establish an effect on model collapse, factual retention or acquisition of new knowledge.
+
+### Bilge-9B transfer study
+
+We used ANKA Guard 0.1.1 in a LoRA training loop on two Tesla T4 GPUs. After three generations, validation perplexity was **28.92 for Guard** and **206.56 for Collapse**, compared with **18.90 at M0**. Severe repetition still affected 654 of 1,000 Guard completions. Guard combined frozen-teacher KL with half the control learning rate.
+
+[Bilge R1 integration and results](../docs/BILGE_R1.md) · [Research Atlas](https://huggingface.co/spaces/enscanipek/anka-guard) · [Model collection](https://huggingface.co/collections/enscanipek/anka-guard-model-collapse-mitigation) · [Built with Bilge](https://bilge.gov.tr/license)
 
 ## Research team
 
